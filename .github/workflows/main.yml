@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>LAFZ PRO - لفظ</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090909;color:#fff;
+ font-family:Arial,sans-serif;padding-bottom:85px
+}
+header{
+ padding:22px 18px;
+ background:linear-gradient(120deg,#17130b,#080808);
+ border-bottom:1px solid #9e7936;
+}
+.logo{font-size:29px;color:#e4bd67;font-weight:bold}
+.logo span{font-size:24px}
+.tag{color:#aaa;font-size:12px;margin-top:5px}
+.search{width:100%;padding:14px;border-radius:12px;
+ background:#191919;border:1px solid #66502b;color:white;
+ margin-top:18px;font-size:15px}
+h2{color:#e4bd67;font-size:19px;margin:22px 17px 12px}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;padding:5px 15px
+}
+.categories button{
+ background:#1b1b1b;color:#d9b45b;
+ border:1px solid #71552c;padding:11px 18px;
+ border-radius:25px;white-space:nowrap
+}
+.categories button.active{background:#c69b49;color:#090909}
+.card{
+ background:linear-gradient(145deg,#1c1a16,#101010);
+ border:1px solid #514127;border-radius:15px;
+ margin:13px 15px;padding:18px;
+}
+.card .category{color:#d9b45b;font-size:12px}
+.poetry{font-size:19px;line-height:1.8;margin:13px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions button,.goldbtn{
+ border:1px solid #94733c;background:#211b10;
+ color:#e7c578;padding:10px 14px;border-radius:9px;
+}
+.hero{
+ margin:18px 15px;padding:25px 18px;
+ background:linear-gradient(130deg,#332511,#111);
+ border:1px solid #bd9147;border-radius:17px;
+}
+.hero h1{color:#eac879;font-size:27px}
+.hero p{color:#ddd;line-height:1.6}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ display:flex;justify-content:space-around;
+ background:#111;border-top:1px solid #795c2e;
+ padding:13px 3px;
+}
+nav button{background:none;border:0;color:#d9b45b;font-size:12px}
+nav span{display:block;font-size:20px;margin-bottom:4px}
+.page{display:none}
+.page.active{display:block}
+input,textarea,select{
+ background:#191919;color:white;border:1px solid #66502b;
+ border-radius:9px;padding:12px;width:100%;margin:8px 0;
+}
+#preview{
+ width:100%;max-height:350px;object-fit:contain;
+ background:#151515;border-radius:12px;margin-top:10px;
+}
+.empty{color:#999;text-align:center;padding:35px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">LAFZ <span>لفظ</span></div>
+ <div class="tag">WORDS THAT TOUCH THE HEART</div>
+ <input class="search" id="search" placeholder="Search your favourite Shayari..." oninput="render()">
+</header>
+
+<section id="home" class="page active">
+
+<div class="hero">
+ <h1>Welcome to LAFZ PRO</h1>
+ <p>Har ehsaas ke liye ek khoobsurat lafz...</p>
+ <button class="goldbtn" onclick="showPage('photos')">Create Photo Status ✨</button>
+</div>
+
+<h2>Explore Categories</h2>
+<div class="categories" id="categories">
+ <button class="active" onclick="choose('All',this)">All</button>
+ <button onclick="choose('Love',this)">❤️ Love</button>
+ <button onclick="choose('Sad',this)">🥀 Sad</button>
+ <button onclick="choose('Attitude',this)">🔥 Attitude</button>
+ <button onclick="choose('Dosti',this)">🤝 Dosti</button>
+</div>
+
+<h2>Today's Shayari</h2>
+<div id="poetryList"></div>
+</section>
+
+<section id="favorites" class="page">
+<h2>⭐ My Favourite Shayari</h2>
+<div id="favList"></div>
+</section>
+
+<section id="photos" class="page">
+<h2>📸 Photo Status Maker</h2>
+<div class="card">
+ <p>Choose a photo from your phone</p>
+ <input type="file" id="photoInput" accept="image/*">
+ <textarea id="photoText" rows="3" placeholder="Write your Shayari here..."></textarea>
+ <button class="goldbtn" onclick="makePhoto()">Create Preview</button>
+ <canvas id="canvas" style="display:none"></canvas>
+ <img id="preview">
+ <button class="goldbtn" onclick="downloadPhoto()">⬇ Save HD Photo</button>
+</div>
+</section>
+
+<section id="profile" class="page">
+<h2>👑 LAFZ PRO</h2>
+<div class="card">
+ <h2>Welcome to LAFZ</h2>
+ <p>Premium Shayari Experience</p>
+ <p>Version 1.0</p>
+ <p>Language: Urdu | Hindi | English</p>
+</div>
+</section>
+
+<nav>
+ <button onclick="showPage('home')"><span>⌂</span>Home</button>
+ <button onclick="showPage('favorites')"><span>♡</span>Favourite</button>
+ <button onclick="showPage('photos')"><span>▧</span>Photos</button>
+ <button onclick="showPage('profile')"><span>♛</span>Profile</button>
+</nav>
+
+<script>
+const poems=[
+ {id:1,cat:"Love",text:"Teri muskurahat meri pehchaan ban gayi,\nTeri khushi meri jaan ban gayi."},
+ {id:2,cat:"Sad",text:"Kuch yaadein dil mein reh jaati hain,\nKuch baatein aankhon mein keh jaati hain."},
+ {id:3,cat:"Attitude",text:"Apni pehchaan khud banate hain,\nHum waqt ke saath nahi, waqt ko badalte hain."},
+ {id:4,cat:"Dosti",text:"Dosti sirf ek rishta nahi hota,\nYe dil se dil ka waasta hota hai."},
+ {id:5,cat:"Love",text:"Mohabbat lafzon ki mohtaaj nahi hoti,\nSacchi mohabbat kabhi nakaam nahi hoti."},
+ {id:6,cat:"Sad",text:"Khamoshi bhi kabhi kahaani kehti hai,\nDil ki har baat aankhon mein rehti hai."},
+ {id:7,cat:"Attitude",text:"Manzil apni khud banayenge,\nApne andaaz se duniya ko dikhayenge."},
+ {id:8,cat:"Dosti",text:"Dost woh jo mushkil mein saath nibhaye,\nHar mod par apna hone ka ehsaas dilaye."}
+];
+
+let category="All";
+let favorites=JSON.parse(localStorage.getItem("lafzFav")||"[]");
+
+function choose(cat,btn){
+ category=cat;
+ document.querySelectorAll(".categories button")
+ .forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function card(p){
+ return `<div class="card">
+ <div class="category">${p.cat.toUpperCase()} SHAYARI</div>
+ <div class="poetry">${p.text.replace(/\n/g,"<br>")}</div>
+ <div class="actions">
+ <button onclick="copyPoem(${p.id})">📋 Copy</button>
+ <button onclick="sharePoem(${p.id})">↗ Share</button>
+ <button onclick="toggleFav(${p.id})">
+ ${favorites.includes(p.id)?"❤️ Saved":"♡ Favourite"}
+ </button>
+ </div></div>`;
+}
+
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=poems.filter(p=>
+ (category==="All"||p.cat===category)&&
+ p.text.toLowerCase().includes(q)
+ );
+ document.getElementById("poetryList").innerHTML=
+ list.length?list.map(card).join(""):'<div class="empty">No Shayari found</div>';
+ document.getElementById("favList").innerHTML=
+ favorites.map(id=>poems.find(p=>p.id===id))
+ .filter(Boolean).map(card).join("")||
+ '<div class="empty">No favourites yet ❤️</div>';
+}
+
+function toggleFav(id){
+ favorites=favorites.includes(id)?
+ favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("lafzFav",JSON.stringify(favorites));
+ render();
+}
+
+function copyPoem(id){
+ let p=poems.find(x=>x.id===id);
+ navigator.clipboard.writeText(p.text)
+ .then(()=>alert("Copied successfully!"))
+ .catch(()=>alert("Copy unavailable"));
+}
+
+function sharePoem(id){
+ let p=poems.find(x=>x.id===id);
+ if(navigator.share)navigator.share({text:p.text});
+ else copyPoem(id);
+}
+
+function showPage(id){
+ document.querySelectorAll(".page")
+ .forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ if(id==="favorites")render();
+ window.scrollTo(0,0);
+}
+
+let uploadedImage=null;
+
+document.getElementById("photoInput").onchange=e=>{
+ let file=e.target.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=ev=>{
+ uploadedImage=new Image();
+ uploadedImage.onload=()=>makePhoto();
+ uploadedImage.src=ev.target.result;
+ };
+ reader.readAsDataURL(file);
+};
+
+function makePhoto(){
+ if(!uploadedImage){
+ alert("Please select a photo first");
+ return;
+ }
+ let c=document.getElementById("canvas");
+ let ctx=c.getContext("2d");
+ c.width=1080;c.height=1350;
+ let scale=Math.max(c.width/uploadedImage.width,
+ c.height/uploadedImage.height);
+ let w=uploadedImage.width*scale;
+ let h=uploadedImage.height*scale;
+ ctx.drawImage(uploadedImage,(c.width-w)/2,
+ (c.height-h)/2,w,h);
+ ctx.fillStyle="rgba(0,0,0,.55)";
+ ctx.fillRect(0,850,1080,500);
+ ctx.textAlign="center";
+ ctx.fillStyle="#f3d18b";
+ ctx.font="bold 55px Arial";
+ ctx.fillText("LAFZ  لفظ",540,950);
+ ctx.fillStyle="white";
+ ctx.font="38px Arial";
+ let lines=document.getElementById("photoText").value.split("\n");
+ lines.slice(0,5).forEach((line,i)=>{
+ ctx.fillText(line.slice(0,38),540,1040+i*65);
+ });
+ document.getElementById("preview").src=c.toDataURL("image/jpeg",.95);
+}
+
+function downloadPhoto(){
+ let c=document.getElementById("canvas");
+ if(!uploadedImage){alert("Create a photo first");return;}
+ let a=document.createElement("a");
+ a.download="LAFZ-PRO-Status.jpg";
+ a.href=c.toDataURL("image/jpeg",.95);
+ a.click();
+}
+
+render();
+</script>
+</body>
+</html>
